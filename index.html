@@ -151,6 +151,42 @@
         <div id="receiptBox" class="receipt-box hidden" aria-live="polite"></div>
       </div>
     </section>
+
+    <section class="card history-section" aria-labelledby="historyHeading">
+      <div class="history-header">
+        <h2 id="historyHeading">Order History &amp; Daily Summary</h2>
+        <button type="button" id="resetDemoBtn" class="btn-danger">Clear / Reset Demo Data</button>
+      </div>
+
+      <div class="history-controls">
+        <div class="history-filter-group">
+          <label for="historyDateInput">Filter by Date (DD/MM/YYYY)</label>
+          <div class="history-filter-row">
+            <input type="text" id="historyDateInput" placeholder="DD/MM/YYYY" maxlength="10">
+            <button type="button" id="filterHistoryBtn" class="btn-secondary">Filter</button>
+            <button type="button" id="showAllHistoryBtn" class="btn-secondary">Show All</button>
+          </div>
+        </div>
+
+        <div class="daily-summary-box">
+          <span id="summaryLabel">Total Sales</span>
+          <strong id="dailyTotalAmount">RM 0.00</strong>
+          <span id="receiptCountText" class="summary-count">0 bills</span>
+        </div>
+      </div>
+
+      <p id="historyMessage" class="message" aria-live="polite"></p>
+
+      <div id="resetConfirmBox" class="confirm-box hidden">
+        <span>Clear all saved receipts and active table orders?</span>
+        <div class="confirm-actions">
+          <button type="button" id="confirmResetBtn" class="btn-danger">Yes, Reset All</button>
+          <button type="button" id="cancelResetBtn" class="btn-secondary">Cancel</button>
+        </div>
+      </div>
+
+      <ul id="historyList" class="history-list"></ul>
+    </section>
   </main>
 
   <script src="script.js"></script>

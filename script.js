@@ -22,6 +22,7 @@ let selectedCategory = "All";
 let selectedItem = null;
 let activeOrders = {};
 let activeTable = "Table 1";
+let historyDateFilter = "";
 
 const categoryTabs = document.getElementById("categoryTabs");
 const menuGrid = document.getElementById("menuGrid");
@@ -45,6 +46,18 @@ const perPersonAmount = document.getElementById("perPersonAmount");
 const billingMessage = document.getElementById("billingMessage");
 const checkoutBtn = document.getElementById("checkoutBtn");
 const receiptBox = document.getElementById("receiptBox");
+const historyDateInput = document.getElementById("historyDateInput");
+const filterHistoryBtn = document.getElementById("filterHistoryBtn");
+const showAllHistoryBtn = document.getElementById("showAllHistoryBtn");
+const summaryLabel = document.getElementById("summaryLabel");
+const dailyTotalAmount = document.getElementById("dailyTotalAmount");
+const receiptCountText = document.getElementById("receiptCountText");
+const historyMessage = document.getElementById("historyMessage");
+const resetDemoBtn = document.getElementById("resetDemoBtn");
+const resetConfirmBox = document.getElementById("resetConfirmBox");
+const confirmResetBtn = document.getElementById("confirmResetBtn");
+const cancelResetBtn = document.getElementById("cancelResetBtn");
+const historyList = document.getElementById("historyList");
 
 // Format a number as Malaysian Ringgit like "RM 0.00".
 function formatMoney(amount) {
@@ -541,15 +554,165 @@ function completeTableCheckout(receipt, paxCount) {
   paxInput.value = "1";
   renderTableOrder();
   showReceiptSummary(receipt, paxCount);
+  historyDateFilter = receipt.date;
+  historyDateInput.value = historyDateFilter;
+  renderOrderHistory();
   showBillingMessage("Checkout complete for " + receipt.table + ".", "success");
+}
+
+// Show an order history status or error message on the page.
+function showHistoryMessage(text, type) {
+  historyMessage.textContent = text;
+  historyMessage.className = "message " + type;
+}
+
+// Validate a date string in DD/MM/YYYY format.
+function validateDateInput(rawDate) {
+  const trimmed = rawDate.trim();
+  if (!trimmed) {
+    return "Please enter a date in DD/MM/YYYY format.";
+  }
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(trimmed)) {
+    return "Date must be in DD/MM/YYYY format (e.g. 10/12/2026).";
+  }
+  const parts = trimmed.split("/");
+  const day = Number(parts[0]);
+  const month = Number(parts[1]);
+  const year = Number(parts[2]);
+  const parsedDate = new Date(year, month - 1, day);
+  const isRealDate = parsedDate.getFullYear() === year
+    && parsedDate.getMonth() === month - 1
+    && parsedDate.getDate() === day;
+  return isRealDate ? "" : "Please enter a valid calendar date.";
+}
+
+// Filter and render completed receipts and daily sales total.
+function renderOrderHistory() {
+  const allReceipts = loadReceipts();
+  const visibleReceipts = historyDateFilter
+    ? allReceipts.filter((receipt) => receipt.date === historyDateFilter)
+    : allReceipts;
+
+  updateDailySummary(visibleReceipts);
+  historyList.innerHTML = "";
+
+  if (visibleReceipts.length === 0) {
+    const emptyItem = document.createElement("li");
+    emptyItem.className = "selection-item-details";
+    emptyItem.textContent = "No completed bills found for this view.";
+    historyList.appendChild(emptyItem);
+    return;
+  }
+
+  visibleReceipts.slice().reverse().forEach((receipt) => {
+    historyList.appendChild(createHistoryItem(receipt));
+  });
+}
+
+// Update the daily sales total and bill count display.
+function updateDailySummary(receipts) {
+  const totalSales = receipts.reduce((sum, receipt) => sum + receipt.total, 0);
+  const billWord = receipts.length === 1 ? "bill" : "bills";
+  summaryLabel.textContent = historyDateFilter ? "Sales for " + historyDateFilter : "All-Time Total Sales";
+  dailyTotalAmount.textContent = formatMoney(totalSales);
+  receiptCountText.textContent = receipts.length + " " + billWord;
+}
+
+// Create one list item element for a completed receipt.
+function createHistoryItem(receipt) {
+  const listItem = document.createElement("li");
+  listItem.className = "history-item";
+
+  const topRow = document.createElement("div");
+  topRow.className = "history-item-top";
+
+  const idSpan = document.createElement("span");
+  idSpan.textContent = receipt.receiptId;
+
+  const totalSpan = document.createElement("span");
+  totalSpan.textContent = formatMoney(receipt.total);
+
+  topRow.appendChild(idSpan);
+  topRow.appendChild(totalSpan);
+
+  const metaDiv = document.createElement("div");
+  metaDiv.className = "history-item-meta";
+  metaDiv.textContent = receipt.date + " • " + receipt.table;
+
+  const itemsDiv = document.createElement("div");
+  itemsDiv.className = "history-item-items";
+  itemsDiv.textContent = receipt.items.map((item) => item.qty + "x " + item.name).join(", ");
+
+  listItem.appendChild(topRow);
+  listItem.appendChild(metaDiv);
+  listItem.appendChild(itemsDiv);
+  return listItem;
+}
+
+// Handle filtering order history by the entered DD/MM/YYYY date.
+function handleFilterHistory() {
+  const dateError = validateDateInput(historyDateInput.value);
+  if (dateError) {
+    showHistoryMessage(dateError, "error");
+    return;
+  }
+  historyDateFilter = historyDateInput.value.trim();
+  renderOrderHistory();
+  showHistoryMessage("Showing bills for " + historyDateFilter + ".", "success");
+}
+
+// Show completed bills across all dates.
+function handleShowAllHistory() {
+  historyDateFilter = "";
+  historyDateInput.value = "";
+  renderOrderHistory();
+  showHistoryMessage("Showing all completed bills.", "success");
+}
+
+// Show the inline confirmation box before clearing demo data.
+function handleResetPrompt() {
+  resetConfirmBox.classList.remove("hidden");
+  showHistoryMessage("", "");
+}
+
+// Hide the inline confirmation box without clearing data.
+function handleCancelReset() {
+  resetConfirmBox.classList.add("hidden");
+}
+
+// Clear receipts and active orders and restore default menu data.
+function handleConfirmReset() {
+  localStorage.removeItem(ACTIVE_ORDERS_STORAGE_KEY);
+  localStorage.removeItem(ACTIVE_TABLE_STORAGE_KEY);
+  localStorage.removeItem(RECEIPTS_STORAGE_KEY);
+  menuItems = DEFAULT_MENU.slice();
+  localStorage.setItem(MENU_STORAGE_KEY, JSON.stringify(menuItems));
+
+  activeOrders = {};
+  activeTable = "Table 1";
+  selectedItem = null;
+  tableSelect.value = "Table 1";
+  updateActiveTableLabel();
+  receiptBox.classList.add("hidden");
+  resetConfirmBox.classList.add("hidden");
+
+  historyDateFilter = formatTodayDate();
+  historyDateInput.value = historyDateFilter;
+  renderMenu();
+  renderTableOrder();
+  renderOrderHistory();
+  showHistoryMessage("Demo data cleared and reset to defaults.", "success");
 }
 
 // Set up event listeners and render the initial page.
 function initApp() {
   loadMenuItems();
   loadActiveOrders();
+  historyDateFilter = formatTodayDate();
+  historyDateInput.value = historyDateFilter;
   renderMenu();
   renderTableOrder();
+  renderOrderHistory();
 
   categoryTabs.addEventListener("click", handleCategoryClick);
   tableSelect.addEventListener("change", handleTableChange);
@@ -558,6 +721,11 @@ function initApp() {
   sstToggle.addEventListener("change", updateBillingSummary);
   paxInput.addEventListener("input", updateBillingSummary);
   checkoutBtn.addEventListener("click", handleCheckout);
+  filterHistoryBtn.addEventListener("click", handleFilterHistory);
+  showAllHistoryBtn.addEventListener("click", handleShowAllHistory);
+  resetDemoBtn.addEventListener("click", handleResetPrompt);
+  confirmResetBtn.addEventListener("click", handleConfirmReset);
+  cancelResetBtn.addEventListener("click", handleCancelReset);
 
   const temperatureRadios = document.querySelectorAll('input[name="temperature"]');
   temperatureRadios.forEach((radio) => {
