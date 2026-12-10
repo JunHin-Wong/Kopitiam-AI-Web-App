@@ -112,6 +112,44 @@
         </div>
         <ul id="selectionList" class="selection-list"></ul>
       </div>
+
+      <div class="billing-section" aria-labelledby="billingHeading">
+        <h3 id="billingHeading">Billing &amp; Checkout</h3>
+
+        <div class="billing-row">
+          <span>Subtotal</span>
+          <strong id="subtotalAmount">RM 0.00</strong>
+        </div>
+
+        <div class="billing-row">
+          <label class="toggle-option" for="sstToggle">
+            <input type="checkbox" id="sstToggle">
+            <span>SST / Service Charge (6%)</span>
+          </label>
+          <span id="sstAmount">RM 0.00</span>
+        </div>
+
+        <div class="billing-row billing-total">
+          <span>Grand Total</span>
+          <strong id="grandTotalAmount">RM 0.00</strong>
+        </div>
+
+        <div class="split-row">
+          <label for="paxInput">Split Bill (Pax)</label>
+          <input type="text" id="paxInput" value="1" inputmode="numeric" maxlength="3">
+        </div>
+
+        <div class="billing-row">
+          <span>Per Person</span>
+          <strong id="perPersonAmount">RM 0.00</strong>
+        </div>
+
+        <p id="billingMessage" class="message" aria-live="polite"></p>
+
+        <button type="button" id="checkoutBtn" class="btn-primary">Checkout &amp; Mark Paid</button>
+
+        <div id="receiptBox" class="receipt-box hidden" aria-live="polite"></div>
+      </div>
     </section>
   </main>
 

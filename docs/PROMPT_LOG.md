@@ -50,3 +50,14 @@ The log-prompt skill adds an entry after every task. Check each entry, then fill
 - Result: Partly worked (code implemented; browser tests not yet run due to browser subagent quota limit)
 - What I checked or changed myself: STUDENT TO FILL IN
 - Commit: STUDENT TO FILL IN
+
+
+## Entry 05 - 2026-12-10 14:25
+- Tool and model: Antigravity (Gemini 4 Hydrogen Medium)
+- Goal: Build and test Feature 3 (Billing & Checkout) from docs/SPEC.md.
+- Prompt (exact): "/plan Build feature 3 from @docs/SPEC.md" -> "appove build it"
+- What the agent did: Added Billing & Checkout UI in index.html, responsive billing and receipt styles in style.css, and SST (6%) toggle, bill splitting with validation, DD/MM/YYYY receipt saving to localStorage, and table order clearing in script.js. Verified all cases in the browser and updated docs/TESTS.md.
+- Files changed: index.html, style.css, script.js, docs/TESTS.md, docs/PROMPT_LOG.md
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN

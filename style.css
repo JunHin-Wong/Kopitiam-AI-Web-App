@@ -336,3 +336,77 @@ input[type="text"] {
   font-size: 0.8rem;
   cursor: pointer;
 }
+
+.billing-section {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e2d8cc;
+}
+
+.billing-section h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  color: #4a2c1d;
+}
+
+.billing-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  font-size: 0.95rem;
+}
+
+.billing-total {
+  border-top: 1px solid #e2d8cc;
+  border-bottom: 1px solid #e2d8cc;
+  margin: 0.35rem 0 0.6rem;
+  padding: 0.55rem 0;
+  font-size: 1.05rem;
+  color: #4a2c1d;
+}
+
+.toggle-option {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+}
+
+.split-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.4rem 0;
+}
+
+.split-row label {
+  font-size: 0.95rem;
+  font-weight: bold;
+  color: #4a2c1d;
+}
+
+.split-row input[type="text"] {
+  width: 5rem;
+  text-align: center;
+}
+
+.receipt-box {
+  margin-top: 0.9rem;
+  padding: 0.75rem;
+  background-color: #f4faf5;
+  border: 1px solid #b7dfc0;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: #166534;
+}
+
+.receipt-box.hidden {
+  display: none;
+}
+
+.receipt-box p {
+  margin: 0.2rem 0;
+}

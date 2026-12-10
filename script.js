@@ -1,7 +1,9 @@
 const MENU_STORAGE_KEY = "kopitiam_menu";
 const ACTIVE_ORDERS_STORAGE_KEY = "kopitiam_active_orders";
 const ACTIVE_TABLE_STORAGE_KEY = "kopitiam_active_table";
+const RECEIPTS_STORAGE_KEY = "kopitiam_receipts";
 const ICED_SURCHARGE = 0.5;
+const SST_RATE = 0.06;
 const MAX_ITEM_QUANTITY = 99;
 
 const DEFAULT_MENU = [
@@ -34,6 +36,15 @@ const formMessage = document.getElementById("formMessage");
 const customForm = document.getElementById("customForm");
 const selectionList = document.getElementById("selectionList");
 const clearSelectionBtn = document.getElementById("clearSelectionBtn");
+const subtotalAmount = document.getElementById("subtotalAmount");
+const sstToggle = document.getElementById("sstToggle");
+const sstAmount = document.getElementById("sstAmount");
+const grandTotalAmount = document.getElementById("grandTotalAmount");
+const paxInput = document.getElementById("paxInput");
+const perPersonAmount = document.getElementById("perPersonAmount");
+const billingMessage = document.getElementById("billingMessage");
+const checkoutBtn = document.getElementById("checkoutBtn");
+const receiptBox = document.getElementById("receiptBox");
 
 // Format a number as Malaysian Ringgit like "RM 0.00".
 function formatMoney(amount) {
@@ -289,11 +300,13 @@ function renderTableOrder() {
     emptyItem.className = "selection-item-details";
     emptyItem.textContent = "No items ordered for this table yet.";
     selectionList.appendChild(emptyItem);
+    updateBillingSummary();
     return;
   }
   tableOrder.forEach((entry, index) => {
     selectionList.appendChild(createOrderListItem(entry, index));
   });
+  updateBillingSummary();
 }
 
 // Create one list element for a table order item.
@@ -399,6 +412,138 @@ function handleClearSelection() {
   showMessage("Order cleared for " + activeTable + ".", "success");
 }
 
+// Show a billing status or error message on the page.
+function showBillingMessage(text, type) {
+  billingMessage.textContent = text;
+  billingMessage.className = "message " + type;
+}
+
+// Format today's date as DD/MM/YYYY.
+function formatTodayDate() {
+  const today = new Date();
+  const day = String(today.getDate()).padStart(2, "0");
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const year = today.getFullYear();
+  return day + "/" + month + "/" + year;
+}
+
+// Validate the number of people entered for bill splitting.
+function validatePaxInput(rawValue) {
+  const trimmed = rawValue.trim();
+  if (!trimmed) {
+    return "Please enter the number of people (at least 1).";
+  }
+  if (!/^\d+$/.test(trimmed)) {
+    return "Split bill pax must be a whole number.";
+  }
+  const paxCount = Number(trimmed);
+  if (paxCount < 1) {
+    return "Split bill pax must be at least 1.";
+  }
+  return "";
+}
+
+// Calculate subtotal, SST, and grand total for the active table.
+function calculateBillTotals() {
+  const tableOrder = activeOrders[activeTable] || [];
+  const subtotal = tableOrder.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+  const sstValue = sstToggle.checked ? Number((subtotal * SST_RATE).toFixed(2)) : 0;
+  const grandTotal = Number((subtotal + sstValue).toFixed(2));
+  return { subtotal: subtotal, sstValue: sstValue, grandTotal: grandTotal };
+}
+
+// Update the billing summary numbers and per-person split on the page.
+function updateBillingSummary() {
+  const totals = calculateBillTotals();
+  subtotalAmount.textContent = formatMoney(totals.subtotal);
+  sstAmount.textContent = formatMoney(totals.sstValue);
+  grandTotalAmount.textContent = formatMoney(totals.grandTotal);
+
+  const paxError = validatePaxInput(paxInput.value);
+  if (paxError) {
+    perPersonAmount.textContent = formatMoney(0);
+    showBillingMessage(paxError, "error");
+    return;
+  }
+  const paxCount = Number(paxInput.value.trim());
+  perPersonAmount.textContent = formatMoney(totals.grandTotal / paxCount);
+  if (billingMessage.classList.contains("error")) {
+    showBillingMessage("", "");
+  }
+}
+
+// Load saved receipts from localStorage.
+function loadReceipts() {
+  const savedReceipts = localStorage.getItem(RECEIPTS_STORAGE_KEY);
+  return savedReceipts ? JSON.parse(savedReceipts) : [];
+}
+
+// Save a completed receipt to localStorage.
+function saveReceipt(receipt) {
+  const receipts = loadReceipts();
+  receipts.push(receipt);
+  localStorage.setItem(RECEIPTS_STORAGE_KEY, JSON.stringify(receipts));
+}
+
+// Display the completed receipt details on the page.
+function showReceiptSummary(receipt, paxCount) {
+  receiptBox.innerHTML = "";
+  const lines = [
+    "Receipt " + receipt.receiptId + " (" + receipt.date + ")",
+    "Table: " + receipt.table + " • Total Paid: " + formatMoney(receipt.total)
+  ];
+  if (paxCount > 1) {
+    lines.push("Split " + paxCount + " pax: " + formatMoney(receipt.total / paxCount) + " each");
+  }
+  lines.forEach((lineText) => {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = lineText;
+    receiptBox.appendChild(paragraph);
+  });
+  receiptBox.classList.remove("hidden");
+}
+
+// Handle checkout button click to record receipt and clear the table order.
+function handleCheckout() {
+  const tableOrder = activeOrders[activeTable] || [];
+  if (tableOrder.length === 0) {
+    showBillingMessage("No items in this table order to checkout.", "error");
+    return;
+  }
+  const paxError = validatePaxInput(paxInput.value);
+  if (paxError) {
+    showBillingMessage(paxError, "error");
+    return;
+  }
+  const totals = calculateBillTotals();
+  const paxCount = Number(paxInput.value.trim());
+  const receipt = buildReceiptObject(tableOrder, totals.grandTotal);
+  completeTableCheckout(receipt, paxCount);
+}
+
+// Build a receipt object ready to store in localStorage.
+function buildReceiptObject(tableOrder, grandTotal) {
+  return {
+    receiptId: "RCP-" + Date.now(),
+    table: activeTable,
+    date: formatTodayDate(),
+    items: tableOrder,
+    total: Number(grandTotal.toFixed(2))
+  };
+}
+
+// Save the receipt, clear the active table, and refresh the billing UI.
+function completeTableCheckout(receipt, paxCount) {
+  saveReceipt(receipt);
+  delete activeOrders[activeTable];
+  saveActiveOrders();
+  sstToggle.checked = false;
+  paxInput.value = "1";
+  renderTableOrder();
+  showReceiptSummary(receipt, paxCount);
+  showBillingMessage("Checkout complete for " + receipt.table + ".", "success");
+}
+
 // Set up event listeners and render the initial page.
 function initApp() {
   loadMenuItems();
@@ -410,6 +555,9 @@ function initApp() {
   tableSelect.addEventListener("change", handleTableChange);
   customForm.addEventListener("submit", handleFormSubmit);
   clearSelectionBtn.addEventListener("click", handleClearSelection);
+  sstToggle.addEventListener("change", updateBillingSummary);
+  paxInput.addEventListener("input", updateBillingSummary);
+  checkoutBtn.addEventListener("click", handleCheckout);
 
   const temperatureRadios = document.querySelectorAll('input[name="temperature"]');
   temperatureRadios.forEach((radio) => {
