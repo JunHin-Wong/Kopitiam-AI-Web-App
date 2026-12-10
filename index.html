@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kopitiam Order and Bill</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>Kopitiam Order &amp; Bill</h1>
+    <p>Select a menu item, customize your drink or food, and preview your selection.</p>
+  </header>
+
+  <main class="app-layout">
+    <section class="card menu-section" aria-labelledby="menuHeading">
+      <div class="section-header">
+        <h2 id="menuHeading">Menu</h2>
+        <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="Menu categories">
+          <button type="button" class="tab-btn active" data-category="All">All</button>
+          <button type="button" class="tab-btn" data-category="Drinks">Drinks</button>
+          <button type="button" class="tab-btn" data-category="Toast &amp; Eggs">Toast &amp; Eggs</button>
+          <button type="button" class="tab-btn" data-category="Noodles/Rice">Noodles/Rice</button>
+        </div>
+      </div>
+
+      <div class="menu-grid" id="menuGrid"></div>
+    </section>
+
+    <section class="card custom-section" aria-labelledby="customHeading">
+      <h2 id="customHeading">Customize Item</h2>
+
+      <form id="customForm" novalidate>
+        <div id="selectedItemInfo" class="selected-box">
+          No item selected yet. Click an item from the menu.
+        </div>
+
+        <div id="drinkModifiers" class="modifier-group hidden">
+          <fieldset class="field-group">
+            <legend>Temperature</legend>
+            <div class="radio-row">
+              <label class="radio-option">
+                <input type="radio" name="temperature" value="Hot (Panas)" checked>
+                <span>Hot (Panas)</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="temperature" value="Iced (Peng / Ais)">
+                <span>Iced (Peng / Ais) (+RM 0.50)</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="field-group">
+            <label for="sweetnessSelect">Sweetness / Milk</label>
+            <select id="sweetnessSelect">
+              <option value="Regular">Regular</option>
+              <option value="Less Sweet (Siew Dai)">Less Sweet (Siew Dai)</option>
+              <option value="Extra Sweet (Ga Dai)">Extra Sweet (Ga Dai)</option>
+              <option value="No Sugar (Kosong)">No Sugar (Kosong)</option>
+              <option value="Black (O)">Black (O)</option>
+              <option value="Evaporated Milk (C)">Evaporated Milk (C)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="itemNote">Item Notes (optional)</label>
+          <input
+            type="text"
+            id="itemNote"
+            placeholder="e.g. extra crispy, half-boiled soft"
+            maxlength="80"
+          >
+        </div>
+
+        <div class="price-row">
+          <span>Item Price:</span>
+          <strong id="livePrice">RM 0.00</strong>
+        </div>
+
+        <p id="formMessage" class="message" aria-live="polite"></p>
+
+        <button type="submit" class="btn-primary">Add to Selection</button>
+      </form>
+
+      <div class="selection-preview">
+        <div class="selection-header">
+          <h3>Current Selection</h3>
+          <button type="button" id="clearSelectionBtn" class="btn-secondary">Clear</button>
+        </div>
+        <ul id="selectionList" class="selection-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

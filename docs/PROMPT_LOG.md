@@ -5,3 +5,37 @@ Student: <name> | Student ID: <id> | Main tool: Antigravity
 The log-prompt skill adds an entry after every task. Check each entry, then fill in the two STUDENT lines yourself.
 
 <!-- Entries start below this line -->
+
+
+## Entry 01 - 2026-12-10 11:00
+- Tool and model: Antigravity (Gemini 4 Hydrogen Medium)
+- Goal: Save the Kopitiam Order and Bill web app specification to docs/SPEC.md.
+- Prompt (exact): "this is the dos/SPec.md: (full specification text)"
+- What the agent did: Replaced the template in docs/SPEC.md with the full Kopitiam Order and Bill web app specification and logged this entry in docs/PROMPT_LOG.md.
+- Files changed: docs/SPEC.md, docs/PROMPT_LOG.md
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+## Entry 02 - 2026-12-10 11:23
+- Tool and model: Antigravity (Gemini 4 Hydrogen Medium)
+- Goal: Build and test Feature 1 (Menu & Item Customization) from docs/SPEC.md.
+- Prompt (exact): "/plan Build feature 1 from @[docs/SPEC.md]" -> "Approved, build it."
+- What the agent did: Created index.html, style.css, and script.js with categorized kopitiam menu items, drink temperature/sweetness modifiers (+RM 0.50 for Iced), optional notes with on-page validation, and localStorage persistence. Verified all 5 browser test cases and updated docs/TESTS.md.
+- Files changed: index.html, style.css, script.js, docs/TESTS.md, docs/PROMPT_LOG.md
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+
+## Entry 03 - 2026-12-10 12:01
+- Tool and model: Antigravity (Gemini 4 Hydrogen Medium)
+- Goal: Log the student's empty-selection check added to handleClearSelection() in script.js.
+- Prompt (exact): "write a new entry , i wrote a checking in function handleClearSelection()"
+- What the agent did: Checked handleClearSelection() in script.js and added Entry 03 to docs/PROMPT_LOG.md documenting the empty-list validation check written by the student.
+- Files changed: docs/PROMPT_LOG.md (student also edited script.js)
+- Result: Worked
+- What I checked or changed myself: Added an empty-list check in handleClearSelection() in script.js to show an error message when previewItems is empty.
+- Commit: STUDENT TO FILL IN
