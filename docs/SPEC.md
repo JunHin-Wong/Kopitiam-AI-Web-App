@@ -15,7 +15,7 @@ The **Kopitiam Order and Bill** web app streamlines table ordering, drink custom
 ## 3. Core Features
 
 ### 3.1 Menu & Item Customization
-- Display categorized kopitiam menu items (Drinks, Toast & Eggs, Noodles/Rice).
+- Display categorized kopitiam menu items (Drinks, Toast & Eggs, Noodles/Rice) with real food item images.
 - Allow drink modifiers before adding to an order:
   - **Temperature:** Hot (`Panas`) / Iced (`Peng` / `Ais`) — optional +RM 0.50 surcharge for iced.
   - **Sweetness / Milk:** Regular, Less Sweet (`Siew Dai`), Extra Sweet (`Ga Dai`), No Sugar (`Kosong`), Black (`O`), Evaporated Milk (`C`).
@@ -36,7 +36,7 @@ The **Kopitiam Order and Bill** web app streamlines table ordering, drink custom
 - Display total sales for the day in `RM 0.00` and allow clearing/resetting demo data.
 
 ## 4. `localStorage` Data Structure
-- `kopitiam_menu`: Array of menu item objects (`id`, `name`, `category`, `basePrice`).
+- `kopitiam_menu`: Array of menu item objects (`id`, `name`, `category`, `basePrice`, `image`).
 - `kopitiam_active_orders`: Object keyed by table ID storing active cart items (`itemId`, `name`, `modifiers`, `qty`, `unitPrice`).
 - `kopitiam_receipts`: Array of completed receipt objects (`receiptId`, `table`, `date` in `DD/MM/YYYY`, `items`, `total`).
 

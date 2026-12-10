@@ -7,14 +7,14 @@ const SST_RATE = 0.06;
 const MAX_ITEM_QUANTITY = 99;
 
 const DEFAULT_MENU = [
-  { id: "kopi", name: "Kopi", category: "Drinks", basePrice: 2.6 },
-  { id: "teh", name: "Teh", category: "Drinks", basePrice: 2.6 },
-  { id: "cham", name: "Cham", category: "Drinks", basePrice: 2.8 },
-  { id: "milo", name: "Milo", category: "Drinks", basePrice: 3.5 },
-  { id: "kaya-toast", name: "Kaya Butter Toast", category: "Toast & Eggs", basePrice: 2.8 },
-  { id: "half-boiled-eggs", name: "Half-Boiled Eggs (2 pcs)", category: "Toast & Eggs", basePrice: 3.0 },
-  { id: "nasi-lemak", name: "Nasi Lemak", category: "Noodles/Rice", basePrice: 6.5 },
-  { id: "curry-laksa", name: "Curry Laksa", category: "Noodles/Rice", basePrice: 8.0 }
+  { id: "kopi", name: "Kopi", category: "Drinks", basePrice: 2.6, image: "images/kopi.jpg" },
+  { id: "teh", name: "Teh", category: "Drinks", basePrice: 2.6, image: "images/teh.jpg" },
+  { id: "cham", name: "Cham", category: "Drinks", basePrice: 2.8, image: "images/cham.jpg" },
+  { id: "milo", name: "Milo", category: "Drinks", basePrice: 3.5, image: "images/milo.jpg" },
+  { id: "kaya-toast", name: "Kaya Butter Toast", category: "Toast & Eggs", basePrice: 2.8, image: "images/kaya-toast.jpg" },
+  { id: "half-boiled-eggs", name: "Half-Boiled Eggs (2 pcs)", category: "Toast & Eggs", basePrice: 3.0, image: "images/half-boiled-eggs.jpg" },
+  { id: "nasi-lemak", name: "Nasi Lemak", category: "Noodles/Rice", basePrice: 6.5, image: "images/nasi-lemak.jpg" },
+  { id: "curry-laksa", name: "Curry Laksa", category: "Noodles/Rice", basePrice: 8.0, image: "images/curry-laksa.jpg" }
 ];
 
 let menuItems = [];
@@ -68,7 +68,11 @@ function formatMoney(amount) {
 function loadMenuItems() {
   const savedMenu = localStorage.getItem(MENU_STORAGE_KEY);
   if (savedMenu) {
-    menuItems = JSON.parse(savedMenu);
+    menuItems = JSON.parse(savedMenu).map((item) => {
+      const match = DEFAULT_MENU.find((def) => def.id === item.id);
+      return match && !item.image ? { ...item, image: match.image } : item;
+    });
+    localStorage.setItem(MENU_STORAGE_KEY, JSON.stringify(menuItems));
     return;
   }
   menuItems = DEFAULT_MENU;
@@ -116,6 +120,15 @@ function renderMenu() {
   });
 }
 
+// Create an image element for a menu item card.
+function createMenuImage(item) {
+  const image = document.createElement("img");
+  image.className = "menu-item-image";
+  image.src = item.image;
+  image.alt = item.name;
+  return image;
+}
+
 // Create a clickable button card for one menu item.
 function createMenuCard(item) {
   const button = document.createElement("button");
@@ -123,6 +136,10 @@ function createMenuCard(item) {
   button.className = "menu-item";
   if (selectedItem && selectedItem.id === item.id) {
     button.classList.add("selected");
+  }
+
+  if (item.image) {
+    button.appendChild(createMenuImage(item));
   }
 
   const nameSpan = document.createElement("span");

@@ -18,17 +18,6 @@ The log-prompt skill adds an entry after every task. Check each entry, then fill
 - Commit: STUDENT TO FILL IN
 
 
-## Entry 06 - 2026-12-10 14:37
-- Tool and model: Antigravity (Gemini 4 Hydrogen Medium)
-- Goal: Build and test Feature 4 (Order History & Daily Summary) from docs/SPEC.md.
-- Prompt (exact): "/plan Build feature 4 from @[docs/SPEC.md]" -> "appoved build it"
-- What the agent did: Added the Order History & Daily Summary section to index.html, responsive history/reset styles to style.css, and DD/MM/YYYY date filtering, daily RM 0.00 sales totals, and inline-confirmed demo data reset to script.js. Verified all 5 browser test cases on localhost:8080 and updated docs/TESTS.md.
-- Files changed: index.html, style.css, script.js, docs/TESTS.md, docs/PROMPT_LOG.md
-- Result: Worked
-- What I checked or changed myself: STUDENT TO FILL IN
-- Commit: STUDENT TO FILL IN
-
-
 ## Entry 02 - 2026-12-10 11:23
 - Tool and model: Antigravity (Gemini 4 Hydrogen Medium)
 - Goal: Build and test Feature 1 (Menu & Item Customization) from docs/SPEC.md.
@@ -38,18 +27,6 @@ The log-prompt skill adds an entry after every task. Check each entry, then fill
 - Result: Worked
 - What I checked or changed myself: STUDENT TO FILL IN
 - Commit: STUDENT TO FILL IN
-
-
-## Entry 06 - 2026-12-10 14:37
-- Tool and model: Antigravity (Gemini 4 Hydrogen Medium)
-- Goal: Build and test Feature 4 (Order History & Daily Summary) from docs/SPEC.md.
-- Prompt (exact): "/plan Build feature 4 from @[docs/SPEC.md]" -> "appoved build it"
-- What the agent did: Added the Order History & Daily Summary section to index.html, responsive history/reset styles to style.css, and DD/MM/YYYY date filtering, daily RM 0.00 sales totals, and inline-confirmed demo data reset to script.js. Verified all 5 browser test cases on localhost:8080 and updated docs/TESTS.md.
-- Files changed: index.html, style.css, script.js, docs/TESTS.md, docs/PROMPT_LOG.md
-- Result: Worked
-- What I checked or changed myself: STUDENT TO FILL IN
-- Commit: STUDENT TO FILL IN
-
 
 
 ## Entry 03 - 2026-12-10 12:01
@@ -74,17 +51,6 @@ The log-prompt skill adds an entry after every task. Check each entry, then fill
 - Commit: STUDENT TO FILL IN
 
 
-## Entry 06 - 2026-12-10 14:37
-- Tool and model: Antigravity (Gemini 4 Hydrogen Medium)
-- Goal: Build and test Feature 4 (Order History & Daily Summary) from docs/SPEC.md.
-- Prompt (exact): "/plan Build feature 4 from @[docs/SPEC.md]" -> "appoved build it"
-- What the agent did: Added the Order History & Daily Summary section to index.html, responsive history/reset styles to style.css, and DD/MM/YYYY date filtering, daily RM 0.00 sales totals, and inline-confirmed demo data reset to script.js. Verified all 5 browser test cases on localhost:8080 and updated docs/TESTS.md.
-- Files changed: index.html, style.css, script.js, docs/TESTS.md, docs/PROMPT_LOG.md
-- Result: Worked
-- What I checked or changed myself: STUDENT TO FILL IN
-- Commit: STUDENT TO FILL IN
-
-
 ## Entry 05 - 2026-12-10 14:25
 - Tool and model: Antigravity (Gemini 4 Hydrogen Medium)
 - Goal: Build and test Feature 3 (Billing & Checkout) from docs/SPEC.md.
@@ -102,6 +68,17 @@ The log-prompt skill adds an entry after every task. Check each entry, then fill
 - Prompt (exact): "/plan Build feature 4 from @[docs/SPEC.md]" -> "appoved build it"
 - What the agent did: Added the Order History & Daily Summary section to index.html, responsive history/reset styles to style.css, and DD/MM/YYYY date filtering, daily RM 0.00 sales totals, and inline-confirmed demo data reset to script.js. Verified all 5 browser test cases on localhost:8080 and updated docs/TESTS.md.
 - Files changed: index.html, style.css, script.js, docs/TESTS.md, docs/PROMPT_LOG.md
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+## Entry 07 - 2026-12-10 14:52
+- Tool and model: Antigravity (Gemini 4 Hydrogen Medium)
+- Goal: Add real food item images to the menu cards and display them in the app.
+- Prompt (exact): "add real food item image ,show it at the html(dont generate image)" -> "show me all the image" -> "appove build it"
+- What the agent did: Updated docs/SPEC.md, downloaded 8 real food and drink photos from Wikimedia Commons into images/, styled .menu-item-image in style.css, and updated script.js to store image paths and render an <img> inside each menu card. Verified all 8 images, category filtering, error messages, page refresh persistence, and mobile/desktop layouts in the browser, then updated docs/TESTS.md.
+- Files changed: docs/SPEC.md, images/*.jpg, style.css, script.js, docs/TESTS.md, docs/PROMPT_LOG.md
 - Result: Worked
 - What I checked or changed myself: STUDENT TO FILL IN
 - Commit: STUDENT TO FILL IN

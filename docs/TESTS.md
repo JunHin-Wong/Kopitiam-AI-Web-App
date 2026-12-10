@@ -15,6 +15,9 @@
 | 11 | History after refresh | Refresh the page after checkout | Receipt and Total Sales RM 9.10 remain displayed in Order History | Pass | Agent |
 | 12 | Show All & Reset Demo Data | Click Show All, then click Clear / Reset Demo Data and Yes, Reset All | All bills shown, then receipts cleared, Total Sales becomes RM 0.00 (0 bills), and confirmation message appears | Pass | Agent |
 | 13 | Mobile history layout | Resize browser to 375px wide | Order History section stacks cleanly with no horizontal overflow | Pass | Agent |
+| 14 | Menu item images (normal & filter) | Load app, verify all 8 menu cards show real food images, click Drinks tab, click All, add Nasi Lemak to Table 1 | All 8 images load (HTTP 200), Drinks shows 4 drink images, Nasi Lemak added to Order: Table 1 | Pass | Agent |
+| 15 | Wrong / empty input | Enter `0` in Split Bill (Pax); then reload and click Add to Order with no item selected | Friendly messages shown on page ("Split bill pax must be at least 1." and "Please select a menu item first.") | Pass | Agent |
+| 16 | Images & order after refresh + mobile | Refresh page and check 375px mobile width and desktop width | Nasi Lemak order and all 8 menu images persist after refresh; no horizontal overflow on desktop or mobile | Pass | Agent |
 
 ## Bugs found and fixed
 | Bug | Found by (me / agent) | How it was fixed |
