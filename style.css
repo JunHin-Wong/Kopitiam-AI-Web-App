@@ -50,6 +50,7 @@ body {
   border-radius: 10px;
   padding: 1.1rem;
   box-shadow: 0 2px 6px rgba(74, 44, 29, 0.06);
+  min-width: 0;
 }
 
 .section-header {
@@ -287,4 +288,51 @@ input[type="text"] {
   color: #6b5a50;
   font-size: 0.82rem;
   margin-top: 0.2rem;
+  word-break: break-word;
+}
+
+.table-selector {
+  margin-top: 0.9rem;
+}
+
+.selection-item-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.45rem;
+}
+
+.qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.qty-btn {
+  width: 1.85rem;
+  height: 1.85rem;
+  border: 1px solid #c9b7a6;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #4a2c1d;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.qty-value {
+  min-width: 1.4rem;
+  text-align: center;
+  font-weight: bold;
+}
+
+.btn-remove {
+  padding: 0.25rem 0.55rem;
+  border: 1px solid #e4b4b0;
+  border-radius: 6px;
+  background-color: #fff5f5;
+  color: #b42318;
+  font-size: 0.8rem;
+  cursor: pointer;
 }

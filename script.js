@@ -1,6 +1,8 @@
 const MENU_STORAGE_KEY = "kopitiam_menu";
-const PREVIEW_STORAGE_KEY = "kopitiam_selection_preview";
+const ACTIVE_ORDERS_STORAGE_KEY = "kopitiam_active_orders";
+const ACTIVE_TABLE_STORAGE_KEY = "kopitiam_active_table";
 const ICED_SURCHARGE = 0.5;
+const MAX_ITEM_QUANTITY = 99;
 
 const DEFAULT_MENU = [
   { id: "kopi", name: "Kopi", category: "Drinks", basePrice: 2.6 },
@@ -16,10 +18,13 @@ const DEFAULT_MENU = [
 let menuItems = [];
 let selectedCategory = "All";
 let selectedItem = null;
-let previewItems = [];
+let activeOrders = {};
+let activeTable = "Table 1";
 
 const categoryTabs = document.getElementById("categoryTabs");
 const menuGrid = document.getElementById("menuGrid");
+const tableSelect = document.getElementById("tableSelect");
+const activeTableLabel = document.getElementById("activeTableLabel");
 const selectedItemInfo = document.getElementById("selectedItemInfo");
 const drinkModifiers = document.getElementById("drinkModifiers");
 const sweetnessSelect = document.getElementById("sweetnessSelect");
@@ -46,15 +51,26 @@ function loadMenuItems() {
   localStorage.setItem(MENU_STORAGE_KEY, JSON.stringify(menuItems));
 }
 
-// Load the preview selection list from localStorage.
-function loadPreviewItems() {
-  const savedPreview = localStorage.getItem(PREVIEW_STORAGE_KEY);
-  previewItems = savedPreview ? JSON.parse(savedPreview) : [];
+// Load active table orders and selected table from localStorage.
+function loadActiveOrders() {
+  const savedOrders = localStorage.getItem(ACTIVE_ORDERS_STORAGE_KEY);
+  activeOrders = savedOrders ? JSON.parse(savedOrders) : {};
+  const savedTable = localStorage.getItem(ACTIVE_TABLE_STORAGE_KEY);
+  if (savedTable) {
+    activeTable = savedTable;
+    tableSelect.value = savedTable;
+  }
+  updateActiveTableLabel();
 }
 
-// Save the current preview selection list to localStorage.
-function savePreviewItems() {
-  localStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify(previewItems));
+// Save all active table orders to localStorage.
+function saveActiveOrders() {
+  localStorage.setItem(ACTIVE_ORDERS_STORAGE_KEY, JSON.stringify(activeOrders));
+}
+
+// Update the heading showing the currently selected table.
+function updateActiveTableLabel() {
+  activeTableLabel.textContent = activeTable === "Bungkus" ? "Takeaway (Bungkus)" : activeTable;
 }
 
 // Show a status or error message on the page.
@@ -151,6 +167,9 @@ function updateLivePrice() {
 
 // Validate the customization form before adding an item.
 function validateFormInput(noteText) {
+  if (!activeTable) {
+    return "Please select a table first.";
+  }
   if (!selectedItem) {
     return "Please select a menu item first.";
   }
@@ -163,7 +182,7 @@ function validateFormInput(noteText) {
   return "";
 }
 
-// Handle form submission to add a customized item to the preview list.
+// Handle form submission to add a customized item to the active table order.
 function handleFormSubmit(event) {
   event.preventDefault();
   const noteText = itemNoteInput.value.trim();
@@ -174,10 +193,12 @@ function handleFormSubmit(event) {
   }
 
   const newEntry = buildCustomizedEntry(noteText);
-  previewItems.push(newEntry);
-  savePreviewItems();
-  renderPreviewList();
-  showMessage(newEntry.name + " added to selection.", "success");
+  if (!addItemToTableOrder(newEntry)) {
+    showMessage("Item's quantity is maxed", "error");
+    return;
+  }
+  renderTableOrder();
+  showMessage(newEntry.name + " added to " + activeTable + ".", "success");
   itemNoteInput.value = "";
 }
 
@@ -195,27 +216,88 @@ function buildCustomizedEntry(noteText) {
     itemId: selectedItem.id,
     name: selectedItem.name,
     modifiers: modifiers,
+    qty: 1,
     unitPrice: calculateItemPrice()
   };
 }
 
-// Render the current selection preview list.
-function renderPreviewList() {
+// Add an item to the active table or increase quantity if it matches.
+function addItemToTableOrder(newEntry) {
+  if (!activeOrders[activeTable]) {
+    activeOrders[activeTable] = [];
+  }
+  const tableOrder = activeOrders[activeTable];
+  const existingItem = tableOrder.find((item) => {
+    return item.itemId === newEntry.itemId && item.modifiers.join("|") === newEntry.modifiers.join("|");
+  });
+  if (existingItem) {
+    if (existingItem.qty + 1 > MAX_ITEM_QUANTITY) {
+      return false;
+    }
+    existingItem.qty += 1;
+  } else {
+    tableOrder.push(newEntry);
+  }
+  saveActiveOrders();
+  return true;
+}
+
+// Change an item quantity by +1 or -1, removing it if quantity reaches 0.
+function updateItemQuantity(index, change) {
+  const tableOrder = activeOrders[activeTable] || [];
+  const targetItem = tableOrder[index];
+  if (!targetItem) {
+    return;
+  }
+  if (targetItem.qty + change > MAX_ITEM_QUANTITY) {
+    showMessage("Item's quantity is maxed", "error");
+    return;
+  }
+  targetItem.qty += change;
+  if (targetItem.qty <= 0) {
+    tableOrder.splice(index, 1);
+  }
+  if (tableOrder.length === 0) {
+    delete activeOrders[activeTable];
+    showMessage('Item removed from order.', 'success');
+  }
+  saveActiveOrders();
+  renderTableOrder();
+}
+
+// Remove one item from the active table order.
+function removeOrderItem(index) {
+  const tableOrder = activeOrders[activeTable] || [];
+  if (!tableOrder[index]) {
+    return;
+  }
+  tableOrder.splice(index, 1);
+  if (tableOrder.length === 0) {
+    delete activeOrders[activeTable];
+  }
+  saveActiveOrders();
+  renderTableOrder();
+  showMessage("Item removed from order.", "success");
+}
+
+// Render the order list for the currently selected table.
+function renderTableOrder() {
   selectionList.innerHTML = "";
-  if (previewItems.length === 0) {
+  const tableOrder = activeOrders[activeTable] || [];
+  if (tableOrder.length === 0) {
     const emptyItem = document.createElement("li");
     emptyItem.className = "selection-item-details";
-    emptyItem.textContent = "No customized items added yet.";
+    emptyItem.textContent = "No items ordered for this table yet.";
     selectionList.appendChild(emptyItem);
     return;
   }
-  previewItems.forEach((entry) => {
-    selectionList.appendChild(createPreviewListItem(entry));
+  tableOrder.forEach((entry, index) => {
+    selectionList.appendChild(createOrderListItem(entry, index));
   });
 }
 
-// Create one list element for the selection preview.
-function createPreviewListItem(entry) {
+// Create one list element for a table order item.
+function createOrderListItem(entry, index) {
   const listItem = document.createElement("li");
   listItem.className = "selection-item";
 
@@ -225,11 +307,11 @@ function createPreviewListItem(entry) {
   const nameSpan = document.createElement("span");
   nameSpan.textContent = entry.name;
 
-  const priceSpan = document.createElement("span");
-  priceSpan.textContent = formatMoney(entry.unitPrice);
+  const lineTotalSpan = document.createElement("span");
+  lineTotalSpan.textContent = formatMoney(entry.unitPrice * entry.qty);
 
   topRow.appendChild(nameSpan);
-  topRow.appendChild(priceSpan);
+  topRow.appendChild(lineTotalSpan);
   listItem.appendChild(topRow);
 
   if (entry.modifiers.length > 0) {
@@ -238,7 +320,57 @@ function createPreviewListItem(entry) {
     detailsDiv.textContent = entry.modifiers.join(" • ");
     listItem.appendChild(detailsDiv);
   }
+
+  listItem.appendChild(createOrderItemActions(entry, index));
   return listItem;
+}
+
+// Create quantity (+/-) and remove buttons for one order item.
+function createOrderItemActions(entry, index) {
+  const actionsRow = document.createElement("div");
+  actionsRow.className = "selection-item-actions";
+
+  const qtyControls = document.createElement("div");
+  qtyControls.className = "qty-controls";
+
+  const minusBtn = createActionButton("-", "qty-btn", () => updateItemQuantity(index, -1));
+  const qtySpan = document.createElement("span");
+  qtySpan.className = "qty-value";
+  qtySpan.textContent = String(entry.qty);
+  const plusBtn = createActionButton("+", "qty-btn", () => updateItemQuantity(index, 1));
+
+  qtyControls.appendChild(minusBtn);
+  qtyControls.appendChild(qtySpan);
+  qtyControls.appendChild(plusBtn);
+
+  const removeBtn = createActionButton("Remove", "btn-remove", () => removeOrderItem(index));
+  actionsRow.appendChild(qtyControls);
+  actionsRow.appendChild(removeBtn);
+  return actionsRow;
+}
+
+// Create a reusable button element with text, class, and click handler.
+function createActionButton(label, className, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.textContent = label;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+// Handle table selection changes and display that table's order.
+function handleTableChange() {
+  const chosenTable = tableSelect.value.trim();
+  if (!chosenTable) {
+    showMessage("Please select a valid table.", "error");
+    return;
+  }
+  activeTable = chosenTable;
+  localStorage.setItem(ACTIVE_TABLE_STORAGE_KEY, activeTable);
+  updateActiveTableLabel();
+  renderTableOrder();
+  showMessage("", "");
 }
 
 // Handle category tab clicks to filter the menu.
@@ -254,30 +386,28 @@ function handleCategoryClick(event) {
   renderMenu();
 }
 
-// Clear all items from the preview list.
+// Clear all items from the active table order.
 function handleClearSelection() {
-  //Written by me
-  if (previewItems.length === 0) {
-    showMessage("Nonthing to clear yet.", "error");
+  const tableOrder = activeOrders[activeTable] || [];
+  if (tableOrder.length === 0) {
+    showMessage("Nothing to clear for this table yet.", "error");
     return;
   }
-  else{
-  previewItems = [];
-  savePreviewItems();
-  renderPreviewList();
-  showMessage("Selection cleared.", "success");
-  }
-
+  delete activeOrders[activeTable];
+  saveActiveOrders();
+  renderTableOrder();
+  showMessage("Order cleared for " + activeTable + ".", "success");
 }
 
 // Set up event listeners and render the initial page.
 function initApp() {
   loadMenuItems();
-  loadPreviewItems();
+  loadActiveOrders();
   renderMenu();
-  renderPreviewList();
+  renderTableOrder();
 
   categoryTabs.addEventListener("click", handleCategoryClick);
+  tableSelect.addEventListener("change", handleTableChange);
   customForm.addEventListener("submit", handleFormSubmit);
   clearSelectionBtn.addEventListener("click", handleClearSelection);
 

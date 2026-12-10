@@ -39,3 +39,14 @@ The log-prompt skill adds an entry after every task. Check each entry, then fill
 - Result: Worked
 - What I checked or changed myself: Added an empty-list check in handleClearSelection() in script.js to show an error message when previewItems is empty.
 - Commit: STUDENT TO FILL IN
+
+
+## Entry 04 - 2026-12-10 14:03
+- Tool and model: Antigravity (Gemini 4 Hydrogen Medium)
+- Goal: Build Feature 2 (Table & Order Management) with a max item quantity check of 99.
+- Prompt (exact): "/plan Build feature 2 from @docs/SPEC.md" -> "appove, build it" -> "add a checking in add quantity , if the quantity > 99 : dont add the quantity . msg: Item's quantity is maxed;"
+- What the agent did: Added Table 1-15 and Takeaway (Bungkus) selector in index.html, responsive quantity/remove controls in style.css, and per-table localStorage order management (`kopitiam_active_orders`) with a max quantity check of 99 in script.js. Browser subagent testing hit quota limit (429), so browser verification is pending.
+- Files changed: index.html, style.css, script.js, docs/PROMPT_LOG.md
+- Result: Partly worked (code implemented; browser tests not yet run due to browser subagent quota limit)
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
