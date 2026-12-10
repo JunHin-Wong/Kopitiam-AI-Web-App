@@ -82,3 +82,14 @@ The log-prompt skill adds an entry after every task. Check each entry, then fill
 - Result: Worked
 - What I checked or changed myself: STUDENT TO FILL IN
 - Commit: STUDENT TO FILL IN
+
+
+## Entry 08 - 2026-12-10 15:18
+- Tool and model: Antigravity (Gemini 4 Hydrogen Medium)
+- Goal: Add plain-English inline comments inside every JavaScript function in script.js explaining what each part does.
+- Prompt (exact): "add explain command in the js function what it is doing in the function"
+- What the agent did: Added concise inline comments inside all 49 functions in script.js without changing any code logic. Checked JS syntax with node --check and verified normal ordering, empty-selection error handling, and page refresh persistence in the browser.
+- Files changed: script.js, docs/PROMPT_LOG.md
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
